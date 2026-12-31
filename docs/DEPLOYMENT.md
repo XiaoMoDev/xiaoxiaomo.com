@@ -13,13 +13,13 @@
 | 步骤 | 状态 |
 | --- | --- |
 | 主页设计首版 | ✅ 已生成：<https://aipage.designkit.com/0bmcy1b1a5lazf0b/index.html> |
-| 独立页面源码进入 `site/` | ⬜ 未完成：已有一个预览入口 HTML，但缺少 `assets/`，`<base>` 仍指向 DesignKit 预览域名 |
+| 独立页面源码进入 `site/` | ⬜ 未完成：只有预览入口 HTML；`assets/` 本机找不到，`<base>` 仍指向 DesignKit 预览域名 |
 | 本地 Git 仓库 | ✅ 已初始化（`main` 分支） |
-| GitHub 远程仓库 | ⬜ 待创建 / 待推送 |
+| GitHub 远程仓库 | ✅ 已创建并推送：`git@github.com:XiaoMoDev/xiaoxiaomo.com.git`（`origin/main` 与本地一致） |
 | Cloudflare Pages 项目 | ⬜ 待创建 |
 | 自定义域名 `xiaoxiaomo.com` | ⬜ 待绑定 |
 
-> 在源码进入 `site/` 之前，**不要执行第 3 步之后的部署**：输出目录没有页面，上线会是 404 或空目录页。
+> 在完整页面资源进入 `site/` 之前，**不要执行第 4 步及之后的 Cloudflare Pages 与域名配置**：输出目录没有可用首页，上线会是 404 或空目录页。
 
 ## 1. 前置条件
 
@@ -51,20 +51,21 @@ python -m http.server 8080
 
 > 若暂时拿不到独立源码：不要用 iframe 嵌入在线预览地址冒充源码，也不要把远程预览页另存后当作完整工程直接上线。先保留在线链接，待源码导出后再继续。
 
-## 3. 创建 GitHub 仓库并推送
+## 3. GitHub 仓库与推送（已完成）
 
-1. 登录 GitHub，在 `XiaoMoDev` 账号下新建仓库，建议名称 `xiaoxiaomo.com`，可见性 Public 或 Private 均可（Cloudflare Pages 连接 Private 仓库需要授权）。
-2. **不要**在 GitHub 端勾选初始化 README / .gitignore / License，避免与本地已提交内容冲突。
-3. 在本地仓库根目录执行（当前目录 `D:\data\code\github\XiaoMoDev`）：
+- 仓库已创建：<https://github.com/XiaoMoDev/xiaoxiaomo.com>
+- 本地 `origin` 已配置为 `git@github.com:XiaoMoDev/xiaoxiaomo.com.git`（SSH）。
+- 本地 `main` 已跟踪 `origin/main`，当前最新提交 `9918657` 已推送到 GitHub。
+
+后续日常更新只需：
 
 ```bash
-git remote add origin https://github.com/XiaoMoDev/xiaoxiaomo.com.git
-git push -u origin main
+git add <改动文件>
+git commit -m "说明本次改动"
+git push
 ```
 
-如果使用 SSH，把远程地址换成 `git@github.com:XiaoMoDev/xiaoxiaomo.com.git`。
-
-> 当前文档没有执行过远程创建、`git remote add` 或 `git push`；这些需要你先在 GitHub 创建好仓库并授权。
+如果换一台机器重新克隆，使用 `git clone git@github.com:XiaoMoDev/xiaoxiaomo.com.git`（需先配置该机器的 GitHub SSH Key），无需再次 `git remote add`。
 
 ## 4. 创建 Cloudflare Pages 项目
 

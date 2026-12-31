@@ -11,6 +11,8 @@
 > 3. 文件名含空格、中点和中文，且不是入口名 `index.html`，Cloudflare Pages 默认不会把它当作首页。
 >
 > 因此不要把它直接改名成 `index.html` 就上线。需要拿到完整导出包：`index.html` + 完整的 `assets/` 资源，并去掉 / 改写 `<base>` 为本地相对路径。
+>
+> 已检查本机 `Downloads`、`Desktop`、工作区和 WorkBuddy 缓存：只找到两份相同的入口 HTML，没有可用的 `assets` 导出文件。入口中写明的 JS/CSS 位于 DesignKit 预览站的 `.../0bmcy1b1a5lazf0b/assets/` 下，需要由 DesignKit 提供完整下载包后才能本地自托管。
 
 在线预览（不是本目录源码）：<https://aipage.designkit.com/0bmcy1b1a5lazf0b/index.html>
 

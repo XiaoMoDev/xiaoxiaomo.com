@@ -6,7 +6,7 @@
 
 | 项目 | 类型 | GitHub 仓库 | 线上地址 | 托管 | 本地目录（建议） | 状态 |
 | --- | --- | --- | --- | --- | --- | --- |
-| 个人主站 / 导航页 | 静态单页导航 | `XiaoMoDev/xiaoxiaomo.com`（待创建） | <https://xiaoxiaomo.com>（待绑定）；预览：<https://aipage.designkit.com/0bmcy1b1a5lazf0b/index.html> | Cloudflare Pages（待配置） | `D:\data\code\github\XiaoMoDev` | 设计首版完成；源码待导入；未推送、未部署 |
+| 个人主站 / 导航页 | 静态单页导航 | `XiaoMoDev/xiaoxiaomo.com`（已创建） | <https://xiaoxiaomo.com>（待绑定）；预览：<https://aipage.designkit.com/0bmcy1b1a5lazf0b/index.html> | Cloudflare Pages（待配置） | `D:\data\code\github\XiaoMoDev` | 设计首版与文档已推送（`9918657`）；入口 HTML 已提交，`assets/` 缺失待补；未部署 |
 | 博客 | 子模块 | `XiaoMoDev/xiaoxiaomo-blog`（建议，待定） | `https://blog.xiaoxiaomo.com`（规划，未上线） | 待定 | `D:\data\code\github\xiaoxiaomo-blog`（规划） | 筹备中 |
 | 投资 | 子模块 | `XiaoMoDev/xiaoxiaomo-invest`（建议，待定） | `https://invest.xiaoxiaomo.com`（规划，未上线） | 待定 | `D:\data\code\github\xiaoxiaomo-invest`（规划） | 筹备中 |
 | AI | 子模块 | `XiaoMoDev/xiaoxiaomo-ai`（建议，待定） | `https://ai.xiaoxiaomo.com`（规划，未上线） | 待定 | `D:\data\code\github\xiaoxiaomo-ai`（规划） | 筹备中 |
@@ -35,7 +35,7 @@ D:\data\code\github\
 
 | 层 | 代码在哪 | 谁在托管 | 对外地址 | 现在是否可用 |
 | --- | --- | --- | --- | --- |
-| 主站导航页 | GitHub `XiaoMoDev/xiaoxiaomo.com`（待创建）→ `site/` | Cloudflare Pages（待配置） | `xiaoxiaomo.com`（待绑定） | 仅 DesignKit 预览链接可用 |
+| 主站导航页 | GitHub `XiaoMoDev/xiaoxiaomo.com`（已创建并同步）→ `site/` | Cloudflare Pages（待配置） | `xiaoxiaomo.com`（待绑定） | 仅 DesignKit 预览链接可用；页面资源待补 |
 | 博客 | 规划独立仓库 | 待定（推荐 Cloudflare Pages） | `blog.xiaoxiaomo.com`（规划） | 否，筹备中 |
 | 投资 | 规划独立仓库 | 待定（推荐 Cloudflare Pages） | `invest.xiaoxiaomo.com`（规划） | 否，筹备中 |
 | AI | 规划独立仓库 | 待定（推荐 Cloudflare Pages） | `ai.xiaoxiaomo.com`（规划） | 否，筹备中 |
