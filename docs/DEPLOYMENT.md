@@ -13,13 +13,14 @@
 | 步骤 | 状态 |
 | --- | --- |
 | 主页设计首版 | ✅ 已生成：<https://aipage.designkit.com/0bmcy1b1a5lazf0b/index.html> |
-| 独立页面源码进入 `site/` | ⬜ 未完成：只有预览入口 HTML；`assets/` 本机找不到，`<base>` 仍指向 DesignKit 预览域名 |
+| 独立页面源码进入 `site/` | ✅ 已完成：从 DesignKit「XiaoMo个人网站.zip」解压，`index.html` + `assets/` 共 6 个资源，全部本地相对引用 |
+| 本地静态访问检查 | ✅ `/`、JS、CSS、logo、icon 均返回 200（仅 HTTP 检查，交互未实测） |
 | 本地 Git 仓库 | ✅ 已初始化（`main` 分支） |
-| GitHub 远程仓库 | ✅ 已创建并推送：`git@github.com:XiaoMoDev/xiaoxiaomo.com.git`（`origin/main` 与本地一致） |
-| Cloudflare Pages 项目 | ⬜ 待创建 |
+| GitHub 远程仓库 | ✅ 已创建并同步：`git@github.com:XiaoMoDev/xiaoxiaomo.com.git` |
+| Cloudflare Pages 项目 | ⬜ 待创建（现在可以开始） |
 | 自定义域名 `xiaoxiaomo.com` | ⬜ 待绑定 |
 
-> 在完整页面资源进入 `site/` 之前，**不要执行第 4 步及之后的 Cloudflare Pages 与域名配置**：输出目录没有可用首页，上线会是 404 或空目录页。
+> 源码已完整进入 `site/`，可以从第 4 步开始配置 Cloudflare Pages 与域名。
 
 ## 1. 前置条件
 
@@ -28,34 +29,41 @@
 - 已拥有域名 `xiaoxiaomo.com`
 - 本地已安装 Git；用于本地预览的 Python 3（可选）
 
-## 2. 把页面源码导入 `site/`
+## 2. 页面源码进入 `site/`（已完成）
 
-1. 取得 DesignKit 生成的独立页面源码（至少包含 `index.html`，以及它引用的 CSS / JS / 图片 / 字体等全部本地资源）。
-2. 按原相对路径放入 `site/`，例如：
+`site/` 当前已经是可直接部署的完整构建产物：
 
 ```text
 site/
 ├─ index.html
-└─ assets/（或源码实际使用的目录名）
+├─ assets/
+│  ├─ index-7qkiHsci.js
+│  ├─ index-DqbxCrng.css
+│  ├─ logo.png
+│  ├─ icon.png
+│  ├─ polyfills-legacy-CEUjClrj.js
+│  └─ index-legacy-BOmlRXs6.js
+└─ README.md
 ```
 
-3. 确认页面使用**相对路径**引用资源（如 `./assets/...`），不要把资源写成某台机器上的绝对路径。
-4. 本地预览验证：
+来源：DesignKit 文件面板中的 `XiaoMo个人网站.zip`（290,281 字节，已校验归档完整）。`index.html` 使用 `./assets/...` 相对引用，不含 `<base>`，不依赖预览域名；旧的 1.9 KB 预览入口已从仓库移除。
+
+如需本地复查：
 
 ```bash
 cd site
 python -m http.server 8080
 ```
 
-打开 <http://localhost:8080> 检查。不要在 `file://` 下判断页面是否正常，部分脚本在本地文件协议下会失效。
+打开 <http://localhost:8080> 检查。不要在 `file://` 下判断页面是否正常，部分模块脚本在本地文件协议下会失效。静态文件与引用已通过本地 HTTP 访问检查；浏览器交互尚未实测。
 
-> 若暂时拿不到独立源码：不要用 iframe 嵌入在线预览地址冒充源码，也不要把远程预览页另存后当作完整工程直接上线。先保留在线链接，待源码导出后再继续。
+> 如果以后重新从 DesignKit 导出，请确认拿到的是「XiaoMo个人网站.zip」这类包含 `index.html` 和 `assets/` 的完整包，而不是只带 `<base href="https://aipage.designkit.com/...">` 的单个预览入口 HTML。
 
 ## 3. GitHub 仓库与推送（已完成）
 
 - 仓库已创建：<https://github.com/XiaoMoDev/xiaoxiaomo.com>
 - 本地 `origin` 已配置为 `git@github.com:XiaoMoDev/xiaoxiaomo.com.git`（SSH）。
-- 本地 `main` 已跟踪 `origin/main`，当前最新提交 `9918657` 已推送到 GitHub。
+- 本地 `main` 已跟踪 `origin/main`，包含主页源码与文档的最新提交已推送到 GitHub。
 
 后续日常更新只需：
 

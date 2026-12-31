@@ -34,7 +34,7 @@ xiaoxiaomo.com（主站 · 单页导航）
 
 | 模块 | 规划访问地址 | 建议 GitHub 仓库 | 建议本地目录（与主站平级） | 当前状态 |
 | --- | --- | --- | --- | --- |
-| 主站 | <https://xiaoxiaomo.com>（待绑定） | `XiaoMoDev/xiaoxiaomo.com`（已创建） | `D:\data\code\github\XiaoMoDev`（当前目录） | 已推送 GitHub；页面 `assets/` 待补，未部署 |
+| 主站 | <https://xiaoxiaomo.com>（待绑定） | `XiaoMoDev/xiaoxiaomo.com`（已创建） | `D:\data\code\github\XiaoMoDev`（当前目录） | 完整源码已就绪并同步 GitHub；待 Cloudflare Pages 部署与域名绑定 |
 | 博客 | `https://blog.xiaoxiaomo.com`（待定） | `XiaoMoDev/xiaoxiaomo-blog` | `D:\data\code\github\xiaoxiaomo-blog` | 筹备中 |
 | 投资 | `https://invest.xiaoxiaomo.com`（待定） | `XiaoMoDev/xiaoxiaomo-invest` | `D:\data\code\github\xiaoxiaomo-invest` | 筹备中 |
 | AI | `https://ai.xiaoxiaomo.com`（待定） | `XiaoMoDev/xiaoxiaomo-ai` | `D:\data\code\github\xiaoxiaomo-ai` | 筹备中 |
