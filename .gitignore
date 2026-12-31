@@ -1,0 +1,17 @@
+# WorkBuddy 内部工作文件（提示词、记忆、任务下载等），不进入主站仓库
+.workbuddy/
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+
+# 依赖、构建产物与本地环境
+node_modules/
+dist/
+*.log
+.env
+.env.*
