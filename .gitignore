@@ -1,5 +1,6 @@
 # WorkBuddy 内部工作文件（提示词、记忆、任务下载等），不进入主站仓库
 .workbuddy/
+.designkit-history-delivery/
 
 # 系统与编辑器
 .DS_Store
