@@ -13,7 +13,7 @@
 | 步骤 | 状态 |
 | --- | --- |
 | 主页设计首版 | ✅ 已生成：<https://aipage.designkit.com/0bmcy1b1a5lazf0b/index.html> |
-| 独立页面源码进入 `site/` | ⬜ 待补（目前 `site/` 只有 `README.md`，没有 `index.html`） |
+| 独立页面源码进入 `site/` | ⬜ 未完成：已有一个预览入口 HTML，但缺少 `assets/`，`<base>` 仍指向 DesignKit 预览域名 |
 | 本地 Git 仓库 | ✅ 已初始化（`main` 分支） |
 | GitHub 远程仓库 | ⬜ 待创建 / 待推送 |
 | Cloudflare Pages 项目 | ⬜ 待创建 |

@@ -15,13 +15,13 @@ XiaoMo（XiaoMoDev）的个人主站与项目导航页。
 | --- | --- |
 | 主页设计首版 | 已生成，可在线查看 |
 | 主页在线预览 | <https://aipage.designkit.com/0bmcy1b1a5lazf0b/index.html> |
-| 独立 HTML 源码导入 `site/` | **待补**：DesignKit 本轮回传的是在线网页，未返回独立源码文件，本地 CLI 下载也未成功 |
+| 独立 HTML 源码导入 `site/` | **未完成**：`site/` 已有一个从在线预览保存的入口 HTML，但缺少 `assets/`，且 `<base>` 仍指向 DesignKit 预览域名，尚不能部署 |
 | GitHub 仓库创建与推送 | 待办（本地 Git 仓库已初始化） |
 | Cloudflare Pages 部署 | 待办 |
 | 绑定 `xiaoxiaomo.com` | 待办 |
 | 博客 / 投资 / AI 子模块 | 筹备中，首页卡片暂不跳转，未编造链接 |
 
-> 重要：`site/` 目前只有导入说明，没有 `index.html`。请先把页面源码放入 `site/`，再按 [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) 部署，否则 Cloudflare Pages 会没有可发布的页面。
+> 重要：`site/` 里现有的 `XiaoMo · xiaoxiaomo.com _ 个人导航门户.html` 只是 DesignKit 在线预览的入口页，不是完整离线源码。它引用的 `./assets/index-*.js`、`./assets/index-*.css` 等文件尚未放入本仓库，且 `<base href="https://aipage.designkit.com/0bmcy1b1a5lazf0b/">` 会把资源请求指向预览站。请先取得完整导出包（改名 `index.html`、补齐 `assets/`、去掉或改写 `<base>`），再按 [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) 部署；否则 Pages 会 404 或仍依赖预览域名。
 
 ## 先看哪里
 

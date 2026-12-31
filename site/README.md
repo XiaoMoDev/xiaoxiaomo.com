@@ -4,9 +4,23 @@
 
 ## 当前状态
 
-> **待导入源码。** DesignKit 已生成在线可访问的页面，但本轮回传的是在线网页链接，没有返回独立 HTML 源码文件；本地产物下载也未成功。因此本目录目前只有这份说明，**没有 `index.html`，还不能直接部署**。
+> **源码不完整，仍不可部署。** 目录里已有一个从 DesignKit 在线预览保存的入口 HTML `XiaoMo · xiaoxiaomo.com _ 个人导航门户.html`（约 1.9 KB），但它不是完整离线源码：
+>
+> 1. 它引用 `./assets/index-7qkiHsci.js`、`./assets/index-DqbxCrng.css`、`./assets/polyfills-legacy-CEUjClrj.js` 等本地资源，这些 `assets/` 文件目前不在 `site/` 里，页面主体只是 `<div id="root"></div>`，缺 JS/CSS 会显示空白或丢失样式。
+> 2. 文件内带有 `<base href="https://aipage.designkit.com/0bmcy1b1a5lazf0b/">`，即使补齐资源，也会继续从 DesignKit 预览域名加载 JS/CSS。
+> 3. 文件名含空格、中点和中文，且不是入口名 `index.html`，Cloudflare Pages 默认不会把它当作首页。
+>
+> 因此不要把它直接改名成 `index.html` 就上线。需要拿到完整导出包：`index.html` + 完整的 `assets/` 资源，并去掉 / 改写 `<base>` 为本地相对路径。
 
 在线预览（不是本目录源码）：<https://aipage.designkit.com/0bmcy1b1a5lazf0b/index.html>
+
+### 当前目录里已有什么
+
+```text
+site/
+├─ README.md                                      # 本说明
+└─ XiaoMo · xiaoxiaomo.com _ 个人导航门户.html    # 在线预览入口页（缺 assets、base 指向预览站，暂不可部署）
+```
 
 ## 源码到位后，这里应该有什么
 
