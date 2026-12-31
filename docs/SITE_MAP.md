@@ -13,7 +13,7 @@ xiaoxiaomo.com（主站 · 单页导航）
 │  └─ AI       → 规划：ai.xiaoxiaomo.com       （筹备中）
 └─ 页脚：域名标识 + GitHub 真实外链
 
-独立子模块（各自仓库、各自 Cloudflare Pages 项目）
+独立子模块（各自仓库、各自 Cloudflare Workers 静态资源项目）
 ├─ 博客       —— 思考记录、技术写作
 ├─ 投资       —— 投资研究与复盘
 └─ AI         —— AI 实践与探索
@@ -26,7 +26,7 @@ xiaoxiaomo.com（主站 · 单页导航）
 | 方案 | 示例 | 优点 | 代价 | 建议 |
 | --- | --- | --- | --- | --- |
 | **独立子域名（推荐）** | `blog.xiaoxiaomo.com`、`invest.xiaoxiaomo.com`、`ai.xiaoxiaomo.com` | 每个模块可独立选技术栈、独立部署、独立回滚；主站保持纯静态轻量；一个模块故障不影响其他模块 | 需要为每个子域名单独绑定 DNS 与证书 | 默认采用 |
-| 子路径 | `xiaoxiaomo.com/blog/`、`/invest/`、`/ai/` | 只需一个主站项目，权重集中 | 多模块要么合并部署，要么用 Cloudflare 路由 / Functions 拼接，后续迁移复杂 | 仅当所有模块都只是纯静态、且想只维护一个 Pages 项目时采用 |
+| 子路径 | `xiaoxiaomo.com/blog/`、`/invest/`、`/ai/` | 只需一个主站项目，权重集中 | 多模块要么合并部署，要么用 Cloudflare 路由 / Functions 拼接，后续迁移复杂 | 仅当所有模块都只是纯静态、且想只维护一个 Workers 项目时采用 |
 
 > 以上子域名只是**规划约定**，目前都未解析、未上线。未确认前不要写进首页链接，也不要在文档外宣称已可用。
 
@@ -34,7 +34,7 @@ xiaoxiaomo.com（主站 · 单页导航）
 
 | 模块 | 规划访问地址 | 建议 GitHub 仓库 | 建议本地目录（与主站平级） | 当前状态 |
 | --- | --- | --- | --- | --- |
-| 主站 | <https://xiaoxiaomo.com>（待绑定） | `XiaoMoDev/xiaoxiaomo.com`（已创建） | `D:\data\code\github\XiaoMoDev`（当前目录） | 完整源码已就绪并同步 GitHub；待 Cloudflare Pages 部署与域名绑定 |
+| 主站 | <https://xiaoxiaomo.com>（待绑定）；已上线 <https://xiaoxiaomo.jason-tangxd.workers.dev> | `XiaoMoDev/xiaoxiaomo.com`（已创建） | `D:\data\code\github\XiaoMoDev`（当前目录） | 已部署到 Cloudflare Workers；正式域名待接入 |
 | 博客 | `https://blog.xiaoxiaomo.com`（待定） | `XiaoMoDev/xiaoxiaomo-blog` | `D:\data\code\github\xiaoxiaomo-blog` | 筹备中 |
 | 投资 | `https://invest.xiaoxiaomo.com`（待定） | `XiaoMoDev/xiaoxiaomo-invest` | `D:\data\code\github\xiaoxiaomo-invest` | 筹备中 |
 | AI | `https://ai.xiaoxiaomo.com`（待定） | `XiaoMoDev/xiaoxiaomo-ai` | `D:\data\code\github\xiaoxiaomo-ai` | 筹备中 |
@@ -50,7 +50,7 @@ xiaoxiaomo.com（主站 · 单页导航）
 | 模块导航区 | 用户选择要去的子站 | 三张卡片：博客 / 投资 / AI，统一显示筹备中 |
 | 页脚 | 收口信息与真实联系入口 | 域名标识、GitHub 外链；必要时显示版权年份 |
 
-具体 DOM 结构与锚点 id 以 `site/index.html` 实际源码为准（源码尚未导入，本文不预设不存在的 id）。
+具体 DOM 结构与锚点 id 以 `site/index.html` 及 `site/assets/` 实际源码为准。
 
 ## 4. 模块上线切换清单
 

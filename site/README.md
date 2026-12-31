@@ -1,6 +1,6 @@
 # site/ — 主站静态页面源码
 
-这个目录是主站的部署根目录，也是 Cloudflare Pages 的 **Build output directory**。
+这个目录是主站的部署根目录，也是 Cloudflare Workers 的 **Static Assets directory**（`wrangler.jsonc` 中配置为 `./site`）。
 
 ## 当前状态
 
@@ -18,7 +18,8 @@ site/
 │  ├─ icon.png                        # 浏览器标签图标（864 字节）
 │  ├─ polyfills-legacy-CEUjClrj.js    # 旧浏览器 polyfill（227,164 字节）
 │  └─ index-legacy-BOmlRXs6.js        # 旧浏览器兼容脚本（359,698 字节）
-└─ README.md                          # 本说明
+├─ .assetsignore                      # 排除 README 与本文件自身，不对外发布
+└─ README.md                          # 本说明（不发布）
 ```
 
 `index.html` 已使用 `./assets/...` 相对路径，不含 `<base>`，也不依赖 `aipage.designkit.com` 预览域名；GitHub 主页链接已确认是 <https://github.com/XiaoMoDev>，带 `target="_blank"` 和 `rel="noopener noreferrer"`。
@@ -40,20 +41,20 @@ python -m http.server 8080
 
 ## 部署设置
 
-Cloudflare Pages 连接仓库 `XiaoMoDev/xiaoxiaomo.com` 后：
+当前通过 Cloudflare Workers 静态资源发布，项目名 `xiaoxiaomo`，配置在仓库根目录 `wrangler.jsonc`：
 
 | 设置项 | 填写值 |
 | --- | --- |
-| Production branch | `main` |
-| Framework preset | `None` |
-| Build command | 留空 |
-| Build output directory | `site` |
+| Worker 名称 | `xiaoxiaomo` |
+| 静态资源目录 | `./site` |
+| 兼容日期 | `2026-12-31` |
+| 线上地址 | <https://xiaoxiaomo.jason-tangxd.workers.dev>（`xiaoxiaomo.com` 待绑定） |
 
-完整步骤见 [docs/DEPLOYMENT.md](../docs/DEPLOYMENT.md)。
+重新部署命令与令牌位置见 [docs/DEPLOYMENT.md](../docs/DEPLOYMENT.md)。
 
 ## 页面验收清单
 
-以下交互项**尚未在浏览器中实测**（当前没有已授权的宿主浏览器工具），部署到 Cloudflare Pages 后请在真实浏览器中逐项确认：
+以下交互项**尚未在浏览器中实测**（当前没有已授权的宿主浏览器工具），站点已部署到 <https://xiaoxiaomo.jason-tangxd.workers.dev>，请用真实浏览器逐项确认：
 
 - [ ] 首屏可见 `XiaoMo / XiaoMoDev`、`xiaoxiaomo.com` 和大 XM 主视觉，XM 未拉伸、未裁坏。
 - [ ] 顶部导航能定位到对应区块，手机端也能操作。

@@ -8,7 +8,7 @@ XiaoMo（XiaoMoDev）的个人主站与项目导航页。
 - **主页定位**：单页静态导航门户，科技感 / AI 感，核心视觉为大 XM 标志
 - **主要模块**：博客、投资、AI
 - **仓库职责**：存主站静态页面源码 + 全站总览文档；子模块项目各自独立维护
-- **部署目标**：GitHub 托管代码，Cloudflare Pages 托管静态页面
+- **部署目标**：GitHub 托管代码，Cloudflare Workers 静态资源托管页面
 
 ## 当前状态
 
@@ -19,8 +19,8 @@ XiaoMo（XiaoMoDev）的个人主站与项目导航页。
 | 在线预览 | <https://aipage.designkit.com/0bmcy1b1a5lazf0b/index.html>（DesignKit 托管，仅作预览） |
 | GitHub 仓库 | ✅ <https://github.com/XiaoMoDev/xiaoxiaomo.com>，本地 `main` 已跟踪 `origin/main` 并同步 |
 | 本地静态访问检查 | ✅ `/`、JS、CSS、logo、icon 均返回 200（仅 HTTP 检查，不代表浏览器交互已验收） |
-| Cloudflare Pages 部署 | ⬜ 待办，可直接开始 |
-| 绑定 `xiaoxiaomo.com` | ⬜ 待办 |
+| Cloudflare 线上地址 | ✅ Workers 静态资源已部署：<https://xiaoxiaomo.jason-tangxd.workers.dev>（Worker 名 `xiaoxiaomo`，`wrangler deploy` 手动发布） |
+| 绑定 `xiaoxiaomo.com` | ⬜ 待办：域名当前 DNS 在阿里云（hichina），需先接入 Cloudflare 再绑定 |
 | 博客 / 投资 / AI 子模块 | 筹备中，首页卡片暂不跳转，未编造链接 |
 
 > `site/` 现在是可直接部署的完整构建产物：`index.html` 引用 `./assets/` 下的 JS / CSS，首屏大 XM 使用本地 `logo.png`，标签图标为 `icon.png`。旧的手动另存预览入口 HTML 已移除。DesignKit 另外生成的「XiaoMo个人网站-单文件版.html」没有放进仓库，当前以 `site/` 的压缩包完整版为准。
@@ -40,13 +40,15 @@ XiaoMo（XiaoMoDev）的个人主站与项目导航页。
 ```text
 XiaoMoDev/                          # 主站仓库根目录（GitHub 仓库 XiaoMoDev/xiaoxiaomo.com）
 ├─ README.md                        # 总入口：定位、状态、导航
-├─ site/                            # 主站静态页面 = Cloudflare Pages 输出目录
+├─ wrangler.jsonc                   # Cloudflare Workers 配置（静态资源目录指向 site/）
+├─ site/                            # 主站静态页面 = Workers 静态资源发布目录
 │  ├─ index.html                    # 页面入口
+│  ├─ .assetsignore                 # 排除 README 等非站点文件，不对外发布
 │  ├─ assets/                       # JS / CSS / logo.png / icon.png 等 6 个本地资源
 │  └─ README.md                     # 源码清单、本地预览与验收说明
 ├─ docs/
 │  ├─ SITE_MAP.md                   # 站点地图、模块入口规划、链接接入规则
-│  ├─ DEPLOYMENT.md                 # GitHub + Cloudflare Pages 部署与域名绑定手册
+│  ├─ DEPLOYMENT.md                 # GitHub + Cloudflare Workers 部署与域名绑定手册
 │  └─ PROJECTS.md                   # 项目与仓库总登记表
 └─ .gitignore                       # 不提交 WorkBuddy 内部文件、依赖与密钥
 ```
@@ -64,10 +66,10 @@ XiaoMoDev/                          # 主站仓库根目录（GitHub 仓库 Xiao
 ## 下一步工作流
 
 1. 本地预览（可选）：在 `site/` 目录运行 `python -m http.server 8080`，打开 <http://localhost:8080> 检查。
-2. 在 Cloudflare Pages 连接 GitHub 仓库 `XiaoMoDev/xiaoxiaomo.com`：生产分支 `main`，构建命令留空，输出目录填 `site`。
-3. 在 Cloudflare Pages 的自定义域名中添加 `xiaoxiaomo.com`，按向导完成 DNS 与 HTTPS。
+2. 修改页面后，在仓库根目录执行 `wrangler deploy`，静态资源会上传到 Workers 项目 `xiaoxiaomo`，线上地址为 <https://xiaoxiaomo.jason-tangxd.workers.dev>；令牌位置与命令见 [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)。
+3. 绑定自定义域名：先在 Cloudflare 添加 `xiaoxiaomo.com`，到阿里云把 NS 改为 Cloudflare 分配的地址，再给 Worker 添加自定义域名 `xiaoxiaomo.com`（及 `www`）。
 4. 子模块有了真实线上地址后，按 [docs/SITE_MAP.md](docs/SITE_MAP.md) 的「模块上线切换清单」修改首页卡片与本表。
-5. 后续改页面时，同步更新 `site/` 源码，提交并 `git push`，Cloudflare Pages 会自动重新部署。
+5. 后续改页面时，同步更新 `site/` 源码，提交并 `git push`，再执行 `wrangler deploy`；如需 push 自动部署，可按部署手册连接 Workers Builds 或配置 GitHub Actions。
 
 完整设置与排查见 [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)。
 

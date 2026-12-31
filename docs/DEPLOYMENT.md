@@ -1,41 +1,44 @@
-# 部署手册：GitHub + Cloudflare Pages
+# 部署手册：GitHub + Cloudflare Workers 静态资源
 
-主站是纯静态单页，不需要服务器、数据库、登录或构建工具。最终链路：
+主站是纯静态单页，不需要构建工具。当前采用 **Cloudflare Workers 静态资源（Static Assets）** 托管，配置在仓库根目录的 `wrangler.jsonc`，发布目录为 `site/`。
 
 ```text
 本地修改 → git commit → push 到 GitHub（XiaoMoDev/xiaoxiaomo.com）
-        → Cloudflare Pages 自动拉取 main 分支
-        → 发布 site/ 目录 → 绑定 xiaoxiaomo.com
+        → wrangler deploy（读取 site/ 上传静态资源）
+        → https://xiaoxiaomo.jason-tangxd.workers.dev
+        → 后续绑定 xiaoxiaomo.com
 ```
+
+> 为什么是 Workers 而不是 Pages：Cloudflare 当前文档推荐新项目优先使用 Workers（静态资源请求免费且不限量，后续要加 AI / D1 / KV / API 时不用迁移）。Pages 仍受支持，两者对纯静态站点效果接近。详见文末对比。
 
 ## 0. 当前进度
 
 | 步骤 | 状态 |
 | --- | --- |
 | 主页设计首版 | ✅ 已生成：<https://aipage.designkit.com/0bmcy1b1a5lazf0b/index.html> |
-| 独立页面源码进入 `site/` | ✅ 已完成：从 DesignKit「XiaoMo个人网站.zip」解压，`index.html` + `assets/` 共 6 个资源，全部本地相对引用 |
+| 独立页面源码进入 `site/` | ✅ 已完成：`index.html` + `assets/` 共 6 个资源，全部本地相对引用 |
 | 本地静态访问检查 | ✅ `/`、JS、CSS、logo、icon 均返回 200（仅 HTTP 检查，交互未实测） |
-| 本地 Git 仓库 | ✅ 已初始化（`main` 分支） |
-| GitHub 远程仓库 | ✅ 已创建并同步：`git@github.com:XiaoMoDev/xiaoxiaomo.com.git` |
-| Cloudflare Pages 项目 | ⬜ 待创建（现在可以开始） |
-| 自定义域名 `xiaoxiaomo.com` | ⬜ 待绑定 |
-
-> 源码已完整进入 `site/`，可以从第 4 步开始配置 Cloudflare Pages 与域名。
+| GitHub 仓库 | ✅ 已同步：<https://github.com/XiaoMoDev/xiaoxiaomo.com> |
+| Workers 项目 `xiaoxiaomo` | ✅ 已部署：<https://xiaoxiaomo.jason-tangxd.workers.dev>（Version ID `adac14ec-5e0d-4684-95a3-7f6ade58c4f7`） |
+| 线上资源检查 | ✅ 页面与 CSS/JS 可访问；Wrangler 仅上传 7 个站点文件，`README.md` 未公开 |
+| 自定义域名 `xiaoxiaomo.com` | ⬜ 待绑定（域名尚未接入 Cloudflare） |
+| Git 推送自动部署 | ⬜ 未配置（当前用 `wrangler deploy` 手动部署） |
 
 ## 1. 前置条件
 
 - GitHub 账号：<https://github.com/XiaoMoDev>
-- Cloudflare 账号
-- 已拥有域名 `xiaoxiaomo.com`
-- 本地已安装 Git；用于本地预览的 Python 3（可选）
+- Cloudflare 账号（Account ID：`bc1f3a41fe30b1716837a107ef721be0`）
+- 域名 `xiaoxiaomo.com`（当前 DNS 在阿里云 / 万网：NS 为 `dns9.hichina.com`、`dns10.hichina.com`）
+- 本地 Node.js 18+ 与网络（Wrangler 通过 `npx` 运行）
 
-## 2. 页面源码进入 `site/`（已完成）
+## 2. 站点源码目录
 
-`site/` 当前已经是可直接部署的完整构建产物：
+`site/` 是发布根目录：
 
 ```text
 site/
 ├─ index.html
+├─ .assetsignore                      # 排除 README 等非站点文件，不对外发布
 ├─ assets/
 │  ├─ index-7qkiHsci.js
 │  ├─ index-DqbxCrng.css
@@ -43,90 +46,81 @@ site/
 │  ├─ icon.png
 │  ├─ polyfills-legacy-CEUjClrj.js
 │  └─ index-legacy-BOmlRXs6.js
-└─ README.md
+└─ README.md                          # 仅仓库内说明，不发布
 ```
 
-来源：DesignKit 文件面板中的 `XiaoMo个人网站.zip`（290,281 字节，已校验归档完整）。`index.html` 使用 `./assets/...` 相对引用，不含 `<base>`，不依赖预览域名；旧的 1.9 KB 预览入口已从仓库移除。
+配套配置（仓库根目录）：
 
-如需本地复查：
+```jsonc
+// wrangler.jsonc
+{
+  "name": "xiaoxiaomo",
+  "compatibility_date": "2026-12-31",
+  "assets": {
+    "directory": "./site"
+  }
+}
+```
+
+本地预览：
 
 ```bash
 cd site
 python -m http.server 8080
 ```
 
-打开 <http://localhost:8080> 检查。不要在 `file://` 下判断页面是否正常，部分模块脚本在本地文件协议下会失效。静态文件与引用已通过本地 HTTP 访问检查；浏览器交互尚未实测。
+打开 <http://localhost:8080>。不要在 `file://` 下判断页面是否正常。
 
-> 如果以后重新从 DesignKit 导出，请确认拿到的是「XiaoMo个人网站.zip」这类包含 `index.html` 和 `assets/` 的完整包，而不是只带 `<base href="https://aipage.designkit.com/...">` 的单个预览入口 HTML。
+## 3. 用 Wrangler 部署
 
-## 3. GitHub 仓库与推送（已完成）
-
-- 仓库已创建：<https://github.com/XiaoMoDev/xiaoxiaomo.com>
-- 本地 `origin` 已配置为 `git@github.com:XiaoMoDev/xiaoxiaomo.com.git`（SSH）。
-- 本地 `main` 已跟踪 `origin/main`，包含主页源码与文档的最新提交已推送到 GitHub。
-
-后续日常更新只需：
+API 令牌不进入仓库，保存在本机：`C:\Users\IKAS\.cloudflare\xiaoxiaomo.token`（仅当前用户可读）。
 
 ```bash
-git add <改动文件>
-git commit -m "说明本次改动"
-git push
+cd D:/data/code/github/XiaoMoDev
+export CLOUDFLARE_API_TOKEN="$(cat "$HOME/.cloudflare/xiaoxiaomo.token")"
+export CLOUDFLARE_ACCOUNT_ID="bc1f3a41fe30b1716837a107ef721be0"
+npx --yes wrangler deploy
 ```
 
-如果换一台机器重新克隆，使用 `git clone git@github.com:XiaoMoDev/xiaoxiaomo.com.git`（需先配置该机器的 GitHub SSH Key），无需再次 `git remote add`。
+部署成功后会输出 `https://xiaoxiaomo.jason-tangxd.workers.dev` 与新的 Version ID。只上传 `wrangler.jsonc` 指定的 `site/` 目录；`site/.assetsignore` 已排除 `README.md` 与 `.assetsignore` 自身。
 
-## 4. 创建 Cloudflare Pages 项目
+> 令牌已在对话中明文出现过，建议在 Cloudflare 控制台 **My Profile → API Tokens** 撤销并重新生成，再更新本机令牌文件。
 
-入口：Cloudflare Dashboard → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**。
+## 4. 绑定自定义域名 `xiaoxiaomo.com`
 
-| 设置项 | 填写值 | 说明 |
-| --- | --- | --- |
-| 连接仓库 | `XiaoMoDev/xiaoxiaomo.com` | 授权 Cloudflare 读取该仓库 |
-| Project name | `xiaoxiaomo-home`（可自定） | 会生成 `*.pages.dev` 预览域名 |
-| Production branch | `main` | 与本地主分支一致 |
-| Framework preset | `None` | 纯静态 HTML，不依赖框架 |
-| Build command | 留空 | 不需要构建 |
-| Build output directory | `site` | 页面源码所在目录 |
-| Root directory | 留空（仓库根目录） | 除非以后调整了仓库结构 |
+当前限制：`xiaoxiaomo.com` 不在 Cloudflare 账号里，且所用 API 令牌没有 `zone.create` 权限，所以这一步需要手动操作。
 
-保存并部署。成功后 Cloudflare 会给出一个 `https://<project>.pages.dev` 地址，先打开它验证：
+1. Cloudflare Dashboard → **Add a domain / 添加站点**，输入 `xiaoxiaomo.com`，选择 Free 计划。
+2. 到域名注册商（阿里云 / 万网）把 NS 从 `dns9.hichina.com`、`dns10.hichina.com` 改为 Cloudflare 分配的两条 nameserver，等待生效。
+3. 在 Cloudflare 的 `xiaoxiaomo.com` 区域里为 Workers 绑定自定义域名（**Workers & Pages → xiaoxiaomo → Settings → Domains & Routes → Add Custom Domain**），添加 `xiaoxiaomo.com`，建议同时添加 `www.xiaoxiaomo.com`。
+4. 如需 `www` 跳裸域，用 Redirect Rules 配置 301。
+5. 验证：`https://xiaoxiaomo.com` 打开正常，HTTPS 证书生效，`http://` 自动跳 HTTPS。
 
-- 页面能正常加载，样式、主视觉、脚本无缺失；
-- GitHub 入口指向 <https://github.com/XiaoMoDev>；
-- 三个模块卡片显示「筹备中」，没有假跳转；
-- 手机宽度下文字与卡片不横向溢出。
+> 绑定前注意：该域名原有一条 A 记录 `101.200.186.38`（阿里云）。切换 NS 后以 Cloudflare 区域内的解析记录为准，不要在 Cloudflare 里保留指向旧站点的冲突记录。
 
-## 5. 绑定自定义域名 `xiaoxiaomo.com`
+## 5. Git 自动部署（可选，待配置）
 
-1. 进入 Cloudflare Pages 项目 → **Custom domains** → **Set up a custom domain**。
-2. 输入 `xiaoxiaomo.com`，按向导确认 DNS 记录。
-3. 如域名尚未接入 Cloudflare：先把 `xiaoxiaomo.com` 添加到 Cloudflare，按 Cloudflare 分配的 nameserver 到域名注册商处修改 DNS 服务器，等待生效后再完成自定义域名绑定。
-4. 建议同时添加 `www.xiaoxiaomo.com`，并把其中一个 301 跳转到另一个（通常把 `www` 跳转到裸域 `xiaoxiaomo.com`）；可在 Cloudflare 的 Redirect Rules / Bulk Redirects 中配置。
-5. 在 SSL/TLS 设置中使用 **Full (strict)**；等待证书状态变为 Active。
-6. 验证：`https://xiaoxiaomo.com` 打开正常，`http://` 自动跳转到 `https://`。
+当前是本地 `wrangler deploy` 手动发布，`git push` 不会自动上线。需要自动部署时二选一：
 
-> 域名绑定、DNS 生效和证书签发由 Cloudflare 完成，本仓库和 DesignKit 不能代为完成，也不承诺生效时间。
+- **Cloudflare Dashboard**：Workers & Pages → `xiaoxiaomo` → Settings → Builds，连接 GitHub 仓库 `XiaoMoDev/xiaoxiaomo.com`，生产分支 `main`，构建命令留空，根目录 `/`。这一步需要在浏览器里完成 GitHub 授权。
+- **GitHub Actions**：在仓库添加 workflow，用 `cloudflare/wrangler-action` 执行 `wrangler deploy`，把令牌存到 GitHub Secrets，不要写进仓库。
 
 ## 6. 后续更新与回滚
 
-- **日常更新**：修改 `site/` → `git add` → `git commit` → `git push`；Production 分支 `main` 的新提交会自动触发部署。
-- **预览部署**：向非 `main` 分支推送或开 Pull Request，Cloudflare Pages 通常会生成预览地址，用于上线前检查。
-- **回滚**：Cloudflare Pages 项目 → Deployments，选择上一个成功版本执行 Rollback。
-- **改完内容后**：同步更新 `docs/PROJECTS.md` 和本手册里的状态表。
+- **更新**：修改 `site/` → `git commit` / `git push` → 再执行第 3 节 `wrangler deploy`。
+- **回滚**：Cloudflare Dashboard → Workers & Pages → `xiaoxiaomo` → Deployments，选择上一个版本 Rollback。
+- **改完内容后**：同步更新 `docs/PROJECTS.md` 和本手册的状态表。
 
-## 7. 常见问题
+## 7. Workers 与 Pages 对比
 
-| 现象 | 优先检查 |
-| --- | --- |
-| 部署成功但打开 404 | Build output directory 是否填 `site`；`site/` 下是否存在 `index.html`（小写、无拼写错误） |
-| 页面无样式 / 无脚本 | 资源是否完整导入；源码是否使用相对路径；构建输出目录是否包含了资源文件夹 |
-| 首页模块卡片点不动 | 这是当前有意行为：子模块尚未上线，不应出现假链接；上线后按 `docs/SITE_MAP.md` 切换 |
-| 自定义域名一直 Pending | 域名 NS 是否已切到 Cloudflare；DNS 记录是否与 Pages 向导一致；证书是否仍在签发 |
-| `www` 能开但裸域不能开（或相反） | 两个主机名是否都添加并绑定；跳转规则是否配置正确 |
-| 更新后看到的还是旧页面 | 确认新提交已推到 `main` 且部署成功；检查浏览器 / Cloudflare 缓存 |
+| 维度 | Cloudflare Workers 静态资源（当前采用） | Cloudflare Pages |
+| --- | --- | --- |
+| 静态托管 | 支持，静态资源请求免费且不限量 | 支持，同样是核心功能 |
+| 动态逻辑 | 原生 Worker 脚本，绑定 D1 / KV / R2 / AI 等 | Pages Functions（底层同样是 Workers） |
+| Git 集成 | Workers Builds（需在控制台连接 GitHub） | 内置 Connect to Git，交互最成熟 |
+| 自定义域名 | 需要域名在 Cloudflare 账号下 | 支持 DNS 不在 Cloudflare 的外部域名 |
+| 路径处理 | 可配置 HTML 处理方式，保留 `.html` 行为可控 | 默认会去掉 `.html` 并自动跳转 |
+| 官方建议 | 新项目首选 | 仍受支持，不强制迁移 |
+| 免费额度 | 静态请求免费不限量；执行脚本的请求每天 100,000 次 | 静态请求免费；每月 500 次构建 |
 
-## 8. 安全与边界
-
-- 不把 API Key、Token、Cloudflare 凭据写入仓库、前端代码或聊天文档。
-- 前端保持纯静态：没有表单提交、支付、登录或数据收集，除非后续有独立授权和能力。
-- Cloudflare Pages 的 Git 连接授权在 Cloudflare 控制台完成，不存入本仓库。
+对本项目而言：单页导航用两者都能跑；考虑到后续「AI / 投资」模块可能用到 Workers 的 AI、Database、API 能力，现在直接落在 Workers 上更顺。
